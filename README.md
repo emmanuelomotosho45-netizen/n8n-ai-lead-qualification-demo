@@ -45,7 +45,7 @@ Small teams can lose time reviewing website enquiries one by one and copying det
 - In the Lead Intake Webhook node, create/select a Header Auth credential with a strong secret and send that header from your form provider. Keep the webhook protected; do not expose an unauthenticated production endpoint.
 - Create a Google spreadsheet with a tab named `Leads` and import `google_sheets_leads_headers.csv` as the header row.
 - In the Google Sheets node, select your own Google Sheets OAuth credential and replace `REPLACE_WITH_GOOGLE_SHEET_ID` with your spreadsheet ID.
-- In the Gemini HTTP Request node, replace the API-key placeholder with your Gemini API key. Prefer a secure n8n credential / secret-management method where available; never publish a real key in a workflow export.
+- In the Gemini HTTP Request node, the configured model is `gemini-3.5-flash-lite`. Confirm that this model is available to your Google AI Studio project. Replace the API-key placeholder with your Gemini API key. Prefer a secure n8n credential / secret-management method where available; never publish a real key in a workflow export.
 - In the Gmail node, select your own Gmail OAuth credential and replace `REPLACE_WITH_OWNER_EMAIL` with the business owner's notification address.
 - Keep the workflow inactive while configuring. Use the webhook test URL first and inspect each node's output.
 - Test missing name, invalid email, empty message, a low-intent enquiry, and a high-intent enquiry.
