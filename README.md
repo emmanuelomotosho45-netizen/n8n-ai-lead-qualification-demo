@@ -34,9 +34,9 @@ Small teams can lose time reviewing website enquiries one by one and copying det
 1. **Lead intake:** A POST webhook receives name, email, company, message and source.
 2. **Validation:** A Code node normalizes the fields and checks required information and email format.
 3. **AI qualification:** Gemini (`gemini-3.5-flash-lite`) returns a score, concise rationale and a suggested response in JSON.
-4. **Classification:** n8n applies fixed thresholds: Hot >= 70, Warm >= 40, otherwise Cold. If the AI response is malformed, incomplete, or contains a score outside 0–100, the lead is marked `needs_review` with no score; it is never misclassified as Cold.
+4. **Classification:** n8n applies fixed thresholds: Hot >= 70, Warm >= 40, otherwise Cold. The score must be an integer from 0–100, and the rationale and suggested reply must be present. Malformed, incomplete, or invalid AI output is marked `needs_review` with no score; it is never misclassified as Cold.
 5. **Record keeping:** Google Sheets stores each qualified enquiry and its assessment.
-6. **Owner notification:** Gmail sends an internal alert for Hot leads only. The suggested response is not sent to the prospect automatically.
+6. **Owner notification:** Gmail sends an internal alert for Hot leads and `needs_review` cases so a person can inspect high-intent or uncertain assessments. The suggested response is not sent to the prospect automatically.
 7. **Webhook response:** The calling form receives a status and lead classification.
 
 ## Setup checklist
@@ -48,7 +48,7 @@ Small teams can lose time reviewing website enquiries one by one and copying det
 - In the Gemini HTTP Request node, the configured model is `gemini-3.5-flash-lite`. Confirm that this model is available to your Google AI Studio project. Replace the API-key placeholder with your Gemini API key. Prefer a secure n8n credential / secret-management method where available; never publish a real key in a workflow export.
 - In the Gmail node, select your own Gmail OAuth credential and replace `REPLACE_WITH_OWNER_EMAIL` with the business owner's notification address.
 - Keep the workflow inactive while configuring. Use the webhook test URL first and inspect each node's output.
-- Test missing name, invalid email, empty message, a low-intent enquiry, and a high-intent enquiry.
+- Test missing name, invalid email, empty message, a low-intent enquiry, a high-intent enquiry, and an invalid or incomplete Gemini response (which should be logged as `needs_review` and trigger an owner alert).
 - Verify a row is written to Sheets and that only a Hot lead triggers the internal Gmail alert.
 - Only activate after all tests pass and you have reviewed the workflow's data handling and access permissions.
 
