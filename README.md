@@ -33,8 +33,8 @@ Small teams can lose time reviewing website enquiries one by one and copying det
 
 1. **Lead intake:** A POST webhook receives name, email, company, message and source.
 2. **Validation:** A Code node normalizes the fields and checks required information and email format.
-3. **AI qualification:** Gemini returns a score, concise rationale and a suggested response in JSON.
-4. **Classification:** n8n applies fixed thresholds: Hot >= 70, Warm >= 40, otherwise Cold. Invalid AI output is marked for review.
+3. **AI qualification:** Gemini (`gemini-3.5-flash-lite`) returns a score, concise rationale and a suggested response in JSON.
+4. **Classification:** n8n applies fixed thresholds: Hot >= 70, Warm >= 40, otherwise Cold. If the AI response is malformed, incomplete, or contains a score outside 0–100, the lead is marked `needs_review` with no score; it is never misclassified as Cold.
 5. **Record keeping:** Google Sheets stores each qualified enquiry and its assessment.
 6. **Owner notification:** Gmail sends an internal alert for Hot leads only. The suggested response is not sent to the prospect automatically.
 7. **Webhook response:** The calling form receives a status and lead classification.
