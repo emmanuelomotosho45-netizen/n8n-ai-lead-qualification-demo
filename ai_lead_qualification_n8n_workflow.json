@@ -239,7 +239,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id || $('Restore Lead Details').first().json.lead_id, score: $json.score, tier: $json.tier, message: 'Lead assessment recorded. Review the tier and rationale before contacting the lead.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $('Restore Lead Details').first().json.lead_id, score: $('Restore Lead Details').first().json.score, tier: $('Restore Lead Details').first().json.tier, message: 'Lead assessment recorded and owner notified. Human review is required before contacting the lead.' }) }}",
         "options": {
           "responseCode": 200
         }
