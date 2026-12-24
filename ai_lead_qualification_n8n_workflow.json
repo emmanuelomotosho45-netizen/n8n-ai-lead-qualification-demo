@@ -194,14 +194,23 @@
                 "type": "string",
                 "operation": "equals"
               }
+            },
+            {
+              "id": "review-lead-condition",
+              "leftValue": "={{ $json.tier }}",
+              "rightValue": "needs_review",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
             }
           ],
-          "combinator": "and"
+          "combinator": "or"
         },
         "options": {}
       },
       "id": "1f25d0ad-08e2-4cd7-9f5a-6d5f8a3a0109",
-      "name": "Hot Lead?",
+      "name": "Hot or Review Required?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -214,12 +223,12 @@
         "resource": "message",
         "operation": "send",
         "sendTo": "REPLACE_WITH_OWNER_EMAIL",
-        "subject": "=Hot lead: {{ $json.name }} ({{ $json.score }}/100)",
+        "subject": "=Lead requires attention: {{ $json.tier }} - {{ $json.name }} ({{ $json.score === null ? 'score unavailable' : $json.score + '/100' }})",
         "emailType": "text",
-        "message": "=A high-priority lead was received.\\n\\nName: {{ $json.name }}\\nEmail: {{ $json.email }}\\nCompany: {{ $json.company }}\\nScore: {{ $json.score }}/100\\nReason: {{ $json.reason }}\\n\\nSuggested reply (review before sending):\\n{{ $json.suggested_reply }}\\n\\nThis workflow does not email the lead automatically; review the suggested response first."
+        "message": "=A lead requires attention ({{ $json.tier }}).\\n\\nName: {{ $json.name }}\\nEmail: {{ $json.email }}\\nCompany: {{ $json.company }}\\nScore: {{ $json.score === null ? 'Unavailable' : $json.score + '/100' }}\\nReason: {{ $json.reason }}\\n\\nSuggested reply (review before sending):\\n{{ $json.suggested_reply }}\\n\\nThis workflow does not email the lead automatically. Review the assessment and suggested response before taking action."
       },
       "id": "1f25d0ad-08e2-4cd7-9f5a-6d5f8a3a0110",
-      "name": "Email Owner - Hot Lead",
+      "name": "Notify Owner - Hot or Review",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
@@ -230,13 +239,13 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $('Restore Lead Details').first().json.lead_id, score: $('Restore Lead Details').first().json.score, tier: $('Restore Lead Details').first().json.tier, message: 'Lead qualified and logged. Human review is required before contacting the lead.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id || $('Restore Lead Details').first().json.lead_id, score: $json.score, tier: $json.tier, message: 'Lead assessment recorded. Review the tier and rationale before contacting the lead.' }) }}",
         "options": {
           "responseCode": 200
         }
       },
       "id": "1f25d0ad-08e2-4cd7-9f5a-6d5f8a3a0111",
-      "name": "Respond - Hot Lead",
+      "name": "Respond - Owner Notified",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
@@ -247,7 +256,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id, score: $json.score, tier: $json.tier, message: 'Lead qualified and logged. Human review is required before contacting the lead.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok: true, lead_id: $json.lead_id || $('Restore Lead Details').first().json.lead_id, score: $json.score, tier: $json.tier, message: 'Lead assessment recorded. Review the tier and rationale before contacting the lead.' }) }}",
         "options": {
           "responseCode": 200
         }
@@ -340,18 +349,18 @@
       "main": [
         [
           {
-            "node": "Hot Lead?",
+            "node": "Hot or Review Required?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Hot Lead?": {
+    "Hot or Review Required?": {
       "main": [
         [
           {
-            "node": "Email Owner - Hot Lead",
+            "node": "Notify Owner - Hot or Review",
             "type": "main",
             "index": 0
           }
@@ -365,11 +374,11 @@
         ]
       ]
     },
-    "Email Owner - Hot Lead": {
+    "Notify Owner - Hot or Review": {
       "main": [
         [
           {
-            "node": "Respond - Hot Lead",
+            "node": "Respond - Owner Notified",
             "type": "main",
             "index": 0
           }
